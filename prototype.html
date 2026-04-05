@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业算命 - A/B 原型对比</title>
+<style>
+  :root {
+    --bg: #0a0a12;
+    --surface: #12121f;
+    --surface2: #1a1a2e;
+    --border: #2a2a45;
+    --gold: #d4a846;
+    --gold-dim: #8a6d2b;
+    --red: #c44b4b;
+    --green: #4bc47a;
+    --blue: #4b8ec4;
+    --purple: #8b5cf6;
+    --text: #e8e8f0;
+    --text-dim: #888899;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+  }
+  .header h1 {
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, var(--gold), #f0d68a, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+  }
+
+  /* ── Search ── */
+  .search-area {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 0 20px;
+    display: flex;
+    gap: 12px;
+  }
+  .search-area input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-area input:focus { border-color: var(--gold); }
+  .search-area input::placeholder { color: var(--text-dim); }
+  .search-btn {
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 28px;
+    color: #0a0a12;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: transform .15s;
+  }
+  .search-btn:hover { transform: scale(1.03); }
+
+  /* ── Quick picks ── */
+  .quick-picks {
+    max-width: 600px;
+    margin: 0 auto 30px;
+    padding: 0 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pick-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    color: var(--text-dim);
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .pick-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Mode Tabs ── */
+  .mode-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 0 auto 30px;
+    max-width: 500px;
+    border-bottom: 2px solid var(--border);
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--text-dim);
+    transition: all .2s;
+    position: relative;
+    letter-spacing: 1px;
+  }
+  .mode-tab.active { color: var(--gold); font-weight: 700; }
+  .mode-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 20%;
+    width: 60%;
+    height: 2px;
+    background: var(--gold);
+  }
+  .mode-tab .tag {
+    display: inline-block;
+    font-size: .65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .mode-tab .tag-a { background: var(--blue); color: #fff; }
+  .mode-tab .tag-b { background: var(--purple); color: #fff; }
+
+  /* ── Result panels ── */
+  .result-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: none;
+  }
+  .result-container.visible { display: block; }
+
+  /* Company header card */
+  .company-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .company-logo {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .company-info h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  .company-info .meta { color: var(--text-dim); font-size: .85rem; }
+  .company-info .meta span { margin-right: 16px; }
+
+  /* Score ring */
+  .score-ring {
+    margin-left: auto;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .score-ring svg { width: 80px; height: 80px; }
+  .score-ring .label { font-size: .75rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: var(--gold-dim); }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .card-title .icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem;
+  }
+
+  /* Meter bar */
+  .meter { margin-bottom: 10px; }
+  .meter-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-dim); margin-bottom: 4px; }
+  .meter-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+  .meter-fill.gold { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+  .meter-fill.green { background: linear-gradient(90deg, #2d7a4a, var(--green)); }
+  .meter-fill.red { background: linear-gradient(90deg, #7a2d2d, var(--red)); }
+  .meter-fill.blue { background: linear-gradient(90deg, #2d4a7a, var(--blue)); }
+  .meter-fill.purple { background: linear-gradient(90deg, #4a2d7a, var(--purple)); }
+
+  /* Tags */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .risk-tag {
+    font-size: .75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid;
+  }
+  .risk-tag.danger { border-color: var(--red); color: var(--red); background: rgba(196,75,75,.1); }
+  .risk-tag.warn { border-color: var(--gold); color: var(--gold); background: rgba(212,168,70,.1); }
+  .risk-tag.safe { border-color: var(--green); color: var(--green); background: rgba(75,196,122,.1); }
+
+  /* Timeline */
+  .timeline-item { display: flex; gap: 12px; margin-bottom: 12px; font-size: .85rem; }
+  .timeline-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .timeline-dot.up { background: var(--green); }
+  .timeline-dot.down { background: var(--red); }
+  .timeline-dot.neutral { background: var(--gold); }
+  .timeline-text .date { color: var(--text-dim); font-size: .75rem; }
+
+  /* ── Type B specific ── */
+  .bagua-chart {
+    width: 200px; height: 200px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .bagua-ring {
+    position: absolute;
+    border: 2px solid var(--gold-dim);
+    border-radius: 50%;
+  }
+  .bagua-outer { width: 200px; height: 200px; top: 0; left: 0; }
+  .bagua-mid { width: 140px; height: 140px; top: 30px; left: 30px; }
+  .bagua-inner { width: 80px; height: 80px; top: 60px; left: 60px; background: var(--surface); display: flex; align-items: center; justify-content: center; }
+  .bagua-inner span { font-size: 1.4rem; color: var(--gold); font-weight: 700; }
+  .bagua-label {
+    position: absolute;
+    font-size: .7rem;
+    color: var(--gold);
+    text-align: center;
+    width: 36px;
+  }
+
+  .wuxing-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .wuxing-item {
+    text-align: center;
+    width: 56px;
+  }
+  .wuxing-circle {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border: 2px solid;
+  }
+  .wuxing-circle.jin { border-color: #f0d68a; color: #f0d68a; background: rgba(240,214,138,.1); }
+  .wuxing-circle.mu { border-color: #4bc47a; color: #4bc47a; background: rgba(75,196,122,.1); }
+  .wuxing-circle.shui { border-color: #4b8ec4; color: #4b8ec4; background: rgba(75,142,196,.1); }
+  .wuxing-circle.huo { border-color: #c44b4b; color: #c44b4b; background: rgba(196,75,75,.1); }
+  .wuxing-circle.tu { border-color: #c49b4b; color: #c49b4b; background: rgba(196,155,75,.1); }
+  .wuxing-label { font-size: .75rem; color: var(--text-dim); }
+  .wuxing-value { font-size: .7rem; color: var(--text); margin-top: 2px; }
+
+  .fortune-text {
+    background: var(--surface2);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-size: .9rem;
+    line-height: 1.7;
+    color: var(--text);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .hexagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 12px 0;
+  }
+  .hex-line {
+    height: 6px;
+    border-radius: 3px;
+  }
+  .hex-line.yang { width: 60px; background: var(--gold); }
+  .hex-line.yin {
+    width: 60px;
+    display: flex; gap: 8px;
+  }
+  .hex-line.yin span { flex: 1; height: 6px; background: var(--gold); border-radius: 3px; }
+
+  /* ── Comparison banner ── */
+  .compare-banner {
+    max-width: 900px;
+    margin: 0 auto 30px;
+    padding: 0 20px;
+    display: none;
+  }
+  .compare-banner.visible { display: block; }
+  .compare-inner {
+    background: linear-gradient(135deg, #1a1a2e, #12121f);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .compare-inner h3 {
+    font-size: 1rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+  }
+  .compare-table th {
+    text-align: left;
+    padding: 8px 12px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .compare-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td:first-child { font-weight: 600; }
+
+  /* ── Verdict section ── */
+  .verdict {
+    background: var(--surface);
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .verdict h3 { color: var(--gold); margin-bottom: 10px; font-size: 1.05rem; }
+  .verdict p { font-size: .9rem; line-height: 1.7; color: var(--text); }
+  .verdict .highlight { color: var(--gold); font-weight: 600; }
+
+  /* Loading animation */
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    display: none;
+  }
+  .loading.visible { display: block; }
+  .loading .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: var(--text-dim); font-size: .9rem; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.6rem; }
+    .grid { grid-template-columns: 1fr; }
+    .company-header { flex-direction: column; text-align: center; }
+    .score-ring { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>企业算命</h1>
+  <p class="subtitle">输入公司名，看看它的命</p>
+</div>
+
+<div class="search-area">
+  <input type="text" id="companyInput" placeholder="输入公司名称..." value="">
+  <button class="search-btn" onclick="doSearch()">起卦</button>
+</div>
+
+<div class="quick-picks">
+  <button class="pick-btn" onclick="pickCompany('华为技术有限公司')">华为</button>
+  <button class="pick-btn" onclick="pickCompany('字节跳动有限公司')">字节跳动</button>
+  <button class="pick-btn" onclick="pickCompany('瑞幸咖啡(中国)有限公司')">瑞幸咖啡</button>
+  <button class="pick-btn" onclick="pickCompany('恒大地产集团有限公司')">恒大地产</button>
+  <button class="pick-btn" onclick="pickCompany('比亚迪股份有限公司')">比亚迪</button>
+</div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <p id="loadingText">正在起卦...</p>
+</div>
+
+<div class="mode-tabs" id="modeTabs" style="display:none;">
+  <div class="mode-tab active" onclick="switchMode('a')">
+    数据命盘 <span class="tag tag-a">A类</span>
+  </div>
+  <div class="mode-tab" onclick="switchMode('b')">
+    玄学命理 <span class="tag tag-b">B类</span>
+  </div>
+</div>
+
+<!-- ═══════════ A 类：数据命盘 ═══════════ -->
+<div class="result-container" id="resultA">
+  <div class="company-header" id="headerA"></div>
+
+  <div class="grid" id="gridA"></div>
+
+  <div class="card" id="timelineCard" style="margin-bottom:20px;">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(75,142,196,.15);color:var(--blue);">&#9201;</div>
+      运势走向（近12个月关键事件）
+    </div>
+    <div id="timelineA"></div>
+  </div>
+
+  <div class="verdict" id="verdictA"></div>
+</div>
+
+<!-- ═══════════ B 类：玄学命理 ═══════════ -->
+<div class="result-container" id="resultB">
+  <div class="company-header" id="headerB"></div>
+
+  <div class="card" style="text-align:center; margin-bottom:20px;" id="baguaCard">
+    <div class="card-title" style="justify-content:center;">
+      <div class="icon" style="background:rgba(212,168,70,.15);color:var(--gold);">&#9776;</div>
+      企业卦象
+    </div>
+    <div id="hexagramDisplay"></div>
+    <div id="baguaInfo"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;" id="wuxingCard">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(139,92,246,.15);color:var(--purple);">&#9672;</div>
+      五行格局
+    </div>
+    <div id="wuxingDisplay"></div>
+    <div class="fortune-text" id="wuxingAdvice"></div>
+  </div>
+
+  <div class="grid" id="gridB"></div>
+
+  <div class="card" style="margin-bottom:20px;" id="liuNianCard">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(212,168,70,.15);color:var(--gold);">&#9788;</div>
+      2026 丙午年运势
+    </div>
+    <div class="fortune-text" id="liuNianText"></div>
+  </div>
+
+  <div class="verdict" id="verdictB"></div>
+</div>
+
+<!-- ═══════════ 对比横幅 ═══════════ -->
+<div class="compare-banner" id="compareBanner">
+  <div class="compare-inner">
+    <h3>A/B 方向对比 —— 给你做决策用的</h3>
+    <table class="compare-table">
+      <tr><th></th><th>A 类 · 数据命盘</th><th>B 类 · 玄学命理</th></tr>
+      <tr><td>底层</td><td>企业工商/司法/财务数据</td><td>注册日期八字 + 行业五行</td></tr>
+      <tr><td>壁垒</td><td>数据源 + 模型（中数优势）</td><td>命理算法 + 文案调性</td></tr>
+      <tr><td>目标用户</td><td>投资人 / 采购 / BD</td><td>中小老板 / C端娱乐</td></tr>
+      <tr><td>付费逻辑</td><td>刚需 = 高转化低传播</td><td>娱乐 = 高传播低转化</td></tr>
+      <tr><td>合规风险</td><td>低（数据报告）</td><td>中（迷信擦边）</td></tr>
+      <tr><td>竞品</td><td>企查查/天眼查（红海）</td><td>几乎没有（蓝海但可能无需求）</td></tr>
+      <tr><td>推荐</td><td colspan="2" style="color:var(--gold);font-weight:600;">A 做商业化，B 做传播钩子 —— 可组合</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+// ═══════════ Mock Data ═══════════
+const companies = {
+  '华为技术有限公司': {
+    short: '华为', color: '#c44b4b', founded: '1987-09-15', capital: '403.1亿', industry: '通信设备',
+    status: '存续', age: 39, addr: '深圳市龙岗区坂田华为基地',
+    a: {
+      score: 92,
+      mingge: { stability: 95, growth: 88, innovation: 96, reputation: 90 },
+      risks: [
+        { text: '美国实体清单制裁', level: 'danger' },
+        { text: '芯片供应链受限', level: 'danger' },
+        { text: '海外市场收缩', level: 'warn' }
+      ],
+      strengths: [
+        { text: '5G专利全球第一', level: 'safe' },
+        { text: '研发投入超营收20%', level: 'safe' },
+        { text: '鸿蒙生态扩张中', level: 'safe' }
+      ],
+      competitors: ['中兴通讯', 'Ericsson', 'Nokia', 'Samsung'],
+      allies: ['比亚迪(车机)', '中芯国际(芯片)', '京东方(屏幕)'],
+      timeline: [
+        { date: '2026-02', text: 'Mate 70 系列累计出货突破 2000 万', dir: 'up' },
+        { date: '2026-01', text: '鸿蒙原生应用突破 8000 个', dir: 'up' },
+        { date: '2025-11', text: '欧洲5G基站订单同比下降15%', dir: 'down' },
+        { date: '2025-09', text: '盘古大模型 5.0 发布', dir: 'up' },
+        { date: '2025-07', text: '新一轮制裁扩大至云计算业务', dir: 'down' },
+      ],
+      verdict: '华为命格属「凤凰型」——越压越强，但命中注定要在夹缝中求生。核心竞争力（研发+专利）极为扎实，短期劫数（制裁）持续但已形成适应性。运势整体向上，但海外市场萎缩是结构性问题，需要鸿蒙+汽车双曲线补位。'
+    },
+    b: {
+      bazi: { year: '丁卯', month: '癸酉', day: '甲寅', hour: '估未知' },
+      gua: { name: '天火同人', symbol: [1,1,1,1,0,1], meaning: '天与火同性，志同道合。象征团结协作、众志成城。' },
+      wuxing: { jin: 25, mu: 35, shui: 15, huo: 15, tu: 10 },
+      fengshui: '坂田基地坐北朝南，背靠梅林山脉（玄武靠山），前有平地开阔（朱雀明堂）。龙岗属东方木位，与公司甲木日主相合，得地利之势。',
+      advice: '丁卯年生，火兔之命。甲木日主得卯木生扶，根基深厚。五行偏木，宜向东方、绿色发展。2026丙午年，火势极旺，木生火泄气过重——宜守不宜攻，稳固根基为上。',
+      liuNian: '丙午年，天干丙火地支午火，火气极旺。甲木日主生火泄秀——才华外泄之象。利于产品发布、品牌曝光，但消耗大，不宜激进扩张。下半年午未合土，有收获落地之象。全年宜：发布新品、品牌建设。忌：大规模并购、新市场冒进。',
+      nameAnalysis: '「华」14画属火，「为」9画属土。火生土，名字内部五行相生，吉。总笔画23，数理为「壮丽」之数，有气势但孤高——与实际发展高度吻合。',
+      verdict: '华为八字甲木日主、卯木月令，得势得令，命格极强。天火同人卦象征团队凝聚力强——任正非的「奋斗者」文化正是此卦的人间显化。五行偏木缺水，「水」在商业语境中代表现金流和灵活性——这恰恰是华为作为非上市公司的长期挑战。'
+    }
+  },
+  '字节跳动有限公司': {
+    short: '字节跳动', color: '#4b8ec4', founded: '2012-03-09', capital: '100万', industry: '互联网',
+    status: '存续', age: 14, addr: '北京市海淀区知春路',
+    a: {
+      score: 88,
+      mingge: { stability: 75, growth: 95, innovation: 92, reputation: 82 },
+      risks: [
+        { text: 'TikTok美国立法风险', level: 'danger' },
+        { text: '全球监管收紧', level: 'warn' },
+        { text: '广告市场增速放缓', level: 'warn' }
+      ],
+      strengths: [
+        { text: '全球月活超30亿', level: 'safe' },
+        { text: '推荐算法技术壁垒', level: 'safe' },
+        { text: '豆包大模型增长迅猛', level: 'safe' }
+      ],
+      competitors: ['Meta', '快手', 'Google', 'Snap'],
+      allies: ['甲骨文(TikTok托管)', '高通(终端)', '三大运营商(流量)'],
+      timeline: [
+        { date: '2026-03', text: '豆包 API 调用量超 GPT-4 同期', dir: 'up' },
+        { date: '2026-01', text: 'TikTok 美国禁令再延期 90 天', dir: 'neutral' },
+        { date: '2025-12', text: '全球营收突破 1200 亿美元', dir: 'up' },
+        { date: '2025-10', text: '电商 GMV 增速放缓至 30%', dir: 'down' },
+        { date: '2025-08', text: 'Lark/飞书企业客户突破 100 万', dir: 'up' },
+      ],
+      verdict: '字节命格属「飓风型」——来得快、覆盖广、破坏力强。成长性极高但稳定性偏弱，一旦 TikTok 真被切割，估值直接腰斩。核心赌注在AI（豆包）能否成为第三增长曲线。14岁的公司做到这个体量，命是真的好。'
+    },
+    b: {
+      bazi: { year: '壬辰', month: '癸卯', day: '估丙寅', hour: '估未知' },
+      gua: { name: '风雷益', symbol: [1,1,0,0,0,1], meaning: '风雷激荡，增益万物。象征快速增长、不断壮大。' },
+      wuxing: { jin: 10, mu: 20, shui: 30, huo: 25, tu: 15 },
+      fengshui: '知春路位于北京西北方向（乾位），属金水之地。「知春」二字含木气生发之意。海淀区高校环绕，文昌位旺盛——利于科技创新型企业。',
+      advice: '壬辰年生，水龙之命。大水之年成立，得龙之变化莫测。五行水旺，流动性强，但缺土制衡——「土」代表稳定性和根基。2026丙午年火克金、水火相冲——内外冲突加剧，TikTok 命运此年见分晓。',
+      liuNian: '丙午年对壬辰命盘形成天克地冲（丙克壬、午冲辰）。这是十年一遇的大冲之年。好的一面：冲则变，变则通——业务大洗牌可能催生新机会。坏的一面：冲则散，人事动荡、战略摇摆。全年宜：果断砍掉不赚钱的业务线。忌：犹豫不决、维持现状。',
+      nameAnalysis: '「字」6画属金，「节」13画属金，「跳」13画属火，「动」11画属火。金金火火，金火相克！名字内部五行相战——暗示公司内部永远有张力和冲突。总笔画43，数理为「散财」之数——赚得多花得更多。',
+      verdict: '字节跳动是水龙之命遇风雷益卦——天生就是搅动格局的命。壬水日主极旺，水无定形，所以字节什么都做、什么都快。但名字金火相克，注定内部管理是永恒课题。2026 大冲之年，是危也是机——如果能借冲之力完成战略收缩，反而利于长远。'
+    }
+  },
+  '瑞幸咖啡(中国)有限公司': {
+    short: '瑞幸咖啡', color: '#4bc47a', founded: '2017-10-01', capital: '25亿', industry: '餐饮',
+    status: '存续', age: 9, addr: '厦门市思明区',
+    a: {
+      score: 72,
+      mingge: { stability: 60, growth: 85, innovation: 70, reputation: 55 },
+      risks: [
+        { text: '财务造假历史污点', level: 'danger' },
+        { text: '门店过度扩张风险', level: 'warn' },
+        { text: '价格战利润压缩', level: 'warn' }
+      ],
+      strengths: [
+        { text: '门店数量超星巴克中国', level: 'safe' },
+        { text: '数字化运营效率极高', level: 'safe' },
+        { text: '9.9元策略获客成本低', level: 'warn' }
+      ],
+      competitors: ['星巴克', 'Manner', '库迪', 'Tims'],
+      allies: ['美团(外卖)', '微信(小程序)', '蒙牛(供应链)'],
+      timeline: [
+        { date: '2026-02', text: '门店突破 22,000 家', dir: 'up' },
+        { date: '2025-12', text: 'Q4 利润率回升至 8%', dir: 'up' },
+        { date: '2025-10', text: '库迪价格战加剧，单杯利润降至 1.2 元', dir: 'down' },
+        { date: '2025-08', text: '东南亚首店开业', dir: 'up' },
+        { date: '2025-05', text: 'SEC 和解金全部付清', dir: 'neutral' },
+      ],
+      verdict: '瑞幸命格属「浴火型」——死过一次又活过来，但伤疤还在。增长能力惊人，但稳定性和口碑是短板。9.9元策略是双刃剑——获客快但利润薄，库迪不死价格战就不会停。海外扩张是新变量。'
+    },
+    b: {
+      bazi: { year: '丁酉', month: '己酉', day: '估庚申', hour: '估未知' },
+      gua: { name: '泽火革', symbol: [0,1,1,1,0,1], meaning: '泽中有火，变革之象。象征涅槃重生、破旧立新。' },
+      wuxing: { jin: 45, mu: 5, shui: 10, huo: 20, tu: 20 },
+      fengshui: '厦门思明区临海（水），鹭江之畔。水旺之地利于流通型生意。但总部频繁搬迁，「动」气太重，不利根基稳固。',
+      advice: '丁酉年生，火鸡之命。五行金极旺（酉酉申三金），金主肃杀、决断。金旺缺木——「木」代表仁义和长期信誉。造假事件正是金旺无木之祸：精于算计但缺少道德约束。2026丙午年，火旺克金——金被炼化，反而利于去掉身上的「戾气」，向正道回归。',
+      liuNian: '丙午年，丙火克金、午火旺相。金极旺之命遇火年——是「百炼成钢」还是「烈火焚金」？取决于应对。宜：品牌重塑、内功修炼、品质升级。忌：继续价格战（金被火克已经脆弱，再打价格战=自损）。下半年午未合，有土生金之象，根基渐稳。',
+      nameAnalysis: '「瑞」14画属金，「幸」8画属水。金生水，相生为吉。但「瑞幸」谐音「锐兴」，锐则易折——暗示成长快但根基浅。加上「咖啡」二字，总笔画40，数理为「退安」之数——宜守成不宜冒进。',
+      verdict: '瑞幸是泽火革卦——命中注定要经历剧变。五行金极旺无木，精明有余仁义不足，造假是命理层面的必然。但革卦也意味着涅槃：经历过火的金才是真金。2026年火克金，是关键转型期——能否从「精于算计」转向「以品质取胜」，看这一年。'
+    }
+  },
+  '恒大地产集团有限公司': {
+    short: '恒大地产', color: '#c44b4b', founded: '1996-06-19', capital: '36.5亿', industry: '房地产',
+    status: '存续(经营异常)', age: 30, addr: '广州市天河区',
+    a: {
+      score: 15,
+      mingge: { stability: 8, growth: 5, innovation: 12, reputation: 6 },
+      risks: [
+        { text: '债务违约超 2 万亿', level: 'danger' },
+        { text: '创始人被采取强制措施', level: 'danger' },
+        { text: '多地项目停工烂尾', level: 'danger' },
+        { text: '境外清盘令已下', level: 'danger' }
+      ],
+      strengths: [
+        { text: '仍有大量土地储备', level: 'warn' },
+      ],
+      competitors: ['碧桂园(同难兄弟)', '万科(相对健康)', '保利(国企稳健)'],
+      allies: ['几乎没有——银行、供应商、购房者全是债权人'],
+      timeline: [
+        { date: '2026-01', text: '境内债务重组方案第三次延期', dir: 'down' },
+        { date: '2025-10', text: '恒大汽车停产', dir: 'down' },
+        { date: '2025-07', text: '许家印案一审开庭', dir: 'down' },
+        { date: '2025-03', text: '保交楼完成率不足 40%', dir: 'down' },
+        { date: '2024-01', text: '香港高院颁布清盘令', dir: 'down' },
+      ],
+      verdict: '恒大命格属「塌方型」——命数已尽。所有指标全面恶化，没有任何反转迹象。这不是「劫数」，是「命终」。留下的只有 2 万亿债务、百万套烂尾房和一个时代的教训。如果你准备和恒大相关实体做任何生意——跑。'
+    },
+    b: {
+      bazi: { year: '丙子', month: '甲午', day: '估戊戌', hour: '估未知' },
+      gua: { name: '山地剥', symbol: [1,0,0,0,0,0], meaning: '山附于地，阳气将尽。象征剥落衰败、大厦将倾。' },
+      wuxing: { jin: 10, mu: 10, shui: 20, huo: 30, tu: 30 },
+      fengshui: '天河区CBD，看似风水宝地，实则「天河」名含水克火之象。恒大属火土之命在水地经营——水火相克，根基不稳。加之频繁更换总部地址，风水场断裂。',
+      advice: '丙子年生，火鼠之命。水火既济，本是好命。但甲午月天克地冲（甲克戊、午冲子），命盘内部就有剧烈冲突——注定是大起大落之命。五行火土旺而木金弱——火土主膨胀、扩张，木金主约束、规则。缺乏约束的膨胀，结局就是爆裂。',
+      liuNian: '2026丙午年：如果说恒大还有一线生机——不在今年。丙午年火势滔天，火生土、土更旺，膨胀到极致就是崩塌。剥卦已现，阳气只剩一爻（一线生机），但午火烧掉最后的阳气。从命理角度看，2026-2027 是恒大彻底清算之年。',
+      nameAnalysis: '「恒」9画属水，「大」3画属火。水火相克！名字本身就是矛盾体。「恒」意长久，「大」意扩张——长久地扩张，直到撑破。总笔画12，数理为「薄弱」之数。冥冥之中，名字已经预示了结局。',
+      verdict: '恒大八字丙火坐子水，水火既济本是好牌。但命盘内冲太烈，加上五行缺制约（木金不足），膨胀无度终至爆裂。山地剥卦是最凶的卦象之一——阳气殆尽，无力回天。从玄学角度看，恒大的命运在取名那天就埋下了伏笔：「恒大」= 永远膨胀 = 注定爆裂。'
+    }
+  },
+  '比亚迪股份有限公司': {
+    short: '比亚迪', color: '#4bc47a', founded: '1995-02-10', capital: '30.6亿', industry: '新能源汽车',
+    status: '存续', age: 31, addr: '深圳市坪山区比亚迪路',
+    a: {
+      score: 89,
+      mingge: { stability: 88, growth: 95, innovation: 90, reputation: 85 },
+      risks: [
+        { text: '海外关税壁垒升级', level: 'warn' },
+        { text: '国内价格战挤压利润', level: 'warn' },
+        { text: '产能过剩风险', level: 'warn' }
+      ],
+      strengths: [
+        { text: '全球新能源车销量第一', level: 'safe' },
+        { text: '垂直整合（电池+芯片+整车）', level: 'safe' },
+        { text: '技术储备深厚（刀片电池、DM-i）', level: 'safe' },
+        { text: '出口增速超100%', level: 'safe' }
+      ],
+      competitors: ['特斯拉', '吉利', '长安', '大众'],
+      allies: ['宁德时代(电池)', '华为(智驾)', '丰田(技术授权)'],
+      timeline: [
+        { date: '2026-03', text: '2月全球销量首超丰田', dir: 'up' },
+        { date: '2026-01', text: '第六代 DM 技术发布', dir: 'up' },
+        { date: '2025-11', text: '欧盟加征38.1%关税生效', dir: 'down' },
+        { date: '2025-09', text: '巴西工厂投产', dir: 'up' },
+        { date: '2025-06', text: '年销量突破 500 万辆', dir: 'up' },
+      ],
+      verdict: '比亚迪命格属「蛟龙型」——从电池代工厂到全球车企王者，三十年磨一剑。垂直整合是最大护城河，别人造车要买电池买芯片，比亚迪全是自己的。风险在海外——关税是硬墙，不是绕得过去的。国内价格战能赢但赢得不舒服。'
+    },
+    b: {
+      bazi: { year: '乙亥', month: '戊寅', day: '估己巳', hour: '估未知' },
+      gua: { name: '地天泰', symbol: [0,0,0,1,1,1], meaning: '天地交泰，阴阳和合。象征通达顺遂、否极泰来。' },
+      wuxing: { jin: 15, mu: 30, shui: 20, huo: 15, tu: 20 },
+      fengshui: '坪山区位于深圳东部，东方属木，木主生长。「比亚迪路」——公司大到路都以它命名，地气归心。背靠马峦山，面向大鹏湾，山环水抱之格局，上佳。',
+      advice: '乙亥年生，木猪之命。乙木柔韧，亥水滋养，根基深厚而不显山露水——与比亚迪早期二十年默默做电池的风格完全吻合。戊寅月土木交战，暗示创业期艰难。五行较均衡，木水偏旺——利于持续生长型发展。',
+      liuNian: '丙午年，丙火泄乙木之秀——才华外放之象。午火为比亚迪「巳午」火局的关键一环，火局成——意味着品牌大放光彩、产品广受关注。但木生火泄气，扩张速度宜控制在可承受范围内。全年宜：品牌国际化、技术发布。忌：过度降价（泄木之气）。',
+      nameAnalysis: '「比亚迪」三字对应 Build Your Dreams。「比」4画属水，「亚」8画属土，「迪」12画属火。水土火依次相克又相生，形成「制中有化」的格局——竞争中成长。总笔画24，数理为「掘藏得金」之数——大吉，暗示从平凡中挖出宝藏。',
+      verdict: '比亚迪是地天泰卦——六十四卦中最吉的卦象之一。乙木日主得亥水生扶，如同大树根植沃土。五行均衡意味着攻守兼备——这在企业命盘中极为罕见。名字笔画24「掘藏得金」，完美对应了从电池代工挖出新能源帝国的命运轨迹。2026 火局成，是大放光彩之年。'
+    }
+  }
+};
+
+// ═══════════ Rendering ═══════════
+let currentCompany = null;
+let currentMode = 'a';
+
+function pickCompany(name) {
+  document.getElementById('companyInput').value = name;
+  doSearch();
+}
+
+function doSearch() {
+  const input = document.getElementById('companyInput').value.trim();
+  if (!input) return;
+
+  // Find matching company
+  let matched = null;
+  for (const [key, data] of Object.entries(companies)) {
+    if (key.includes(input) || input.includes(data.short)) {
+      matched = { key, ...data };
+      break;
+    }
+  }
+
+  if (!matched) {
+    // Generate random for unknown companies
+    matched = generateRandom(input);
+  }
+
+  currentCompany = matched;
+  showLoading();
+}
+
+function showLoading() {
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('modeTabs').style.display = 'none';
+  document.getElementById('resultA').classList.remove('visible');
+  document.getElementById('resultB').classList.remove('visible');
+  document.getElementById('compareBanner').classList.remove('visible');
+
+  const texts = ['正在起卦...', '天干地支排列中...', '五行生克推演中...', '命盘生成中...'];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < texts.length) {
+      document.getElementById('loadingText').textContent = texts[i++];
+    }
+  }, 400);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    document.getElementById('loading').classList.remove('visible');
+    document.getElementById('modeTabs').style.display = 'flex';
+    renderResults();
+  }, 1800);
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && mode === 'a') || (i === 1 && mode === 'b'));
+  });
+  document.getElementById('resultA').classList.toggle('visible', mode === 'a');
+  document.getElementById('resultB').classList.toggle('visible', mode === 'b');
+}
+
+function renderResults() {
+  renderTypeA();
+  renderTypeB();
+  switchMode('a');
+  document.getElementById('compareBanner').classList.add('visible');
+}
+
+function scoreColor(s) {
+  if (s >= 80) return 'var(--green)';
+  if (s >= 50) return 'var(--gold)';
+  return 'var(--red)';
+}
+
+function renderScoreRing(score) {
+  const r = 32, c = 2 * Math.PI * r;
+  const offset = c * (1 - score / 100);
+  const color = scoreColor(score);
+  return `<svg viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/>
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"
+      transform="rotate(-90 40 40)" style="transition:stroke-dashoffset 1s ease"/>
+    <text x="40" y="44" text-anchor="middle" fill="${color}" font-size="18" font-weight="700">${score}</text>
+  </svg>`;
+}
+
+// ═══════════ Type A Rendering ═══════════
+function renderTypeA() {
+  const c = currentCompany;
+  const a = c.a;
+
+  // Header
+  document.getElementById('headerA').innerHTML = `
+    <div class="company-logo" style="background:${c.color}22;color:${c.color};">${c.short[0]}</div>
+    <div class="company-info">
+      <h2>${c.key}</h2>
+      <div class="meta">
+        <span>${c.industry}</span>
+        <span>成立 ${c.age} 年</span>
+        <span>${c.status}</span>
+        <span>注册资本 ${c.capital}</span>
+      </div>
+    </div>
+    <div class="score-ring">
+      ${renderScoreRing(a.score)}
+      <div class="label">综合命数</div>
+    </div>
+  `;
+
+  // Grid cards
+  const gridHTML = `
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(212,168,70,.15);color:var(--gold);">&#9733;</div>
+        命格（基本面）
+      </div>
+      ${Object.entries({ '稳定性': a.mingge.stability, '成长性': a.mingge.growth, '创新力': a.mingge.innovation, '口碑': a.mingge.reputation })
+        .map(([k, v]) => `
+        <div class="meter">
+          <div class="meter-label"><span>${k}</span><span>${v}/100</span></div>
+          <div class="meter-bar"><div class="meter-fill ${v >= 80 ? 'gold' : v >= 50 ? 'blue' : 'red'}" style="width:${v}%"></div></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(196,75,75,.15);color:var(--red);">&#9888;</div>
+        劫数（风险预警）
+      </div>
+      <div class="tag-row">
+        ${a.risks.map(r => `<span class="risk-tag ${r.level}">${r.text}</span>`).join('')}
+      </div>
+      <div style="margin-top:14px;">
+        <div class="card-title" style="margin-bottom:10px;">
+          <div class="icon" style="background:rgba(75,196,122,.15);color:var(--green);">&#10004;</div>
+          护身符（竞争优势）
+        </div>
+        <div class="tag-row">
+          ${a.strengths.map(s => `<span class="risk-tag ${s.level}">${s.text}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(196,75,75,.15);color:var(--red);">&#9876;</div>
+        克星（竞争对手）
+      </div>
+      <div style="font-size:.85rem;line-height:1.8;">
+        ${a.competitors.map(c => `<div style="padding:3px 0;border-bottom:1px solid var(--border);">${c}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(75,196,122,.15);color:var(--green);">&#9829;</div>
+        贵人（合作伙伴）
+      </div>
+      <div style="font-size:.85rem;line-height:1.8;">
+        ${a.allies.map(a => `<div style="padding:3px 0;border-bottom:1px solid var(--border);">${a}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('gridA').innerHTML = gridHTML;
+
+  // Timeline
+  document.getElementById('timelineA').innerHTML = a.timeline.map(t => `
+    <div class="timeline-item">
+      <div class="timeline-dot ${t.dir}"></div>
+      <div class="timeline-text">
+        <div class="date">${t.date}</div>
+        <div>${t.text}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Verdict
+  document.getElementById('verdictA').innerHTML = `
+    <h3>&#128302; 数据命盘总论</h3>
+    <p>${a.verdict}</p>
+  `;
+}
+
+// ═══════════ Type B Rendering ═══════════
+function renderTypeB() {
+  const c = currentCompany;
+  const b = c.b;
+
+  // Header
+  document.getElementById('headerB').innerHTML = `
+    <div class="company-logo" style="background:${c.color}22;color:${c.color};">${c.short[0]}</div>
+    <div class="company-info">
+      <h2>${c.key}</h2>
+      <div class="meta">
+        <span>成立于 ${c.founded}</span>
+        <span>${c.addr}</span>
+      </div>
+    </div>
+  `;
+
+  // Hexagram
+  const gua = b.gua;
+  document.getElementById('hexagramDisplay').innerHTML = `
+    <div class="hexagram">
+      ${gua.symbol.map(l => l === 1
+        ? '<div class="hex-line yang"></div>'
+        : '<div class="hex-line yin"><span></span><span></span></div>'
+      ).join('')}
+    </div>
+    <div style="margin-top:10px;">
+      <span style="font-size:1.4rem;color:var(--gold);font-weight:700;">${gua.name}</span>
+    </div>
+  `;
+  document.getElementById('baguaInfo').innerHTML = `
+    <div class="fortune-text" style="text-align:left;margin-top:14px;">${gua.meaning}</div>
+  `;
+
+  // Wuxing
+  const wx = b.wuxing;
+  const maxWx = Math.max(wx.jin, wx.mu, wx.shui, wx.huo, wx.tu);
+  document.getElementById('wuxingDisplay').innerHTML = `
+    <div class="wuxing-row">
+      ${[
+        { key: 'jin', label: '金', char: '金', val: wx.jin },
+        { key: 'mu', label: '木', char: '木', val: wx.mu },
+        { key: 'shui', label: '水', char: '水', val: wx.shui },
+        { key: 'huo', label: '火', char: '火', val: wx.huo },
+        { key: 'tu', label: '土', char: '土', val: wx.tu },
+      ].map(w => `
+        <div class="wuxing-item">
+          <div class="wuxing-circle ${w.key}" style="opacity:${0.4 + 0.6 * w.val / maxWx}">${w.char}</div>
+          <div class="wuxing-label">${w.label}</div>
+          <div class="wuxing-value">${w.val}%</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="margin-top:10px;">
+      <div class="meter">
+        ${[
+          { key: 'jin', label: '金', color: '#f0d68a', val: wx.jin },
+          { key: 'mu', label: '木', color: '#4bc47a', val: wx.mu },
+          { key: 'shui', label: '水', color: '#4b8ec4', val: wx.shui },
+          { key: 'huo', label: '火', color: '#c44b4b', val: wx.huo },
+          { key: 'tu', label: '土', color: '#c49b4b', val: wx.tu },
+        ].map(w => `
+          <div style="margin-bottom:6px;">
+            <div class="meter-label"><span>${w.label}</span><span>${w.val}%</span></div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${w.val}%;background:${w.color}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('wuxingAdvice').textContent = b.advice;
+
+  // Grid: 八字 + 风水 + 名字
+  document.getElementById('gridB').innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(212,168,70,.15);color:var(--gold);">&#21315;</div>
+        企业八字
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;">
+        ${Object.entries(b.bazi).map(([k, v]) => `
+          <div>
+            <div style="font-size:.7rem;color:var(--text-dim);">${{year:'年柱',month:'月柱',day:'日柱',hour:'时柱'}[k]}</div>
+            <div style="font-size:1.1rem;color:var(--gold);font-weight:700;margin-top:4px;">${v}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(75,196,122,.15);color:var(--green);">&#9968;</div>
+        风水格局
+      </div>
+      <div style="font-size:.85rem;line-height:1.7;">${b.fengshui}</div>
+    </div>
+
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(139,92,246,.15);color:var(--purple);">&#9998;</div>
+        公司名笔画解析
+      </div>
+      <div style="font-size:.85rem;line-height:1.7;">${b.nameAnalysis}</div>
+    </div>
+  `;
+
+  // Liu Nian
+  document.getElementById('liuNianText').textContent = b.liuNian;
+
+  // Verdict
+  document.getElementById('verdictB').innerHTML = `
+    <h3>&#128302; 命理总论</h3>
+    <p>${b.verdict}</p>
+  `;
+}
+
+// ═══════════ Random Generator ═══════════
+function generateRandom(name) {
+  const hash = [...name].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
+  const abs = Math.abs(hash);
+  const score = 30 + (abs % 60);
+  const industries = ['科技', '制造', '服务', '贸易', '金融', '教育', '医疗'];
+  const tiangan = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const dizhi = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const guaNames = ['乾为天','坤为地','水雷屯','山水蒙','天水讼','地水师','水地比','风天小畜','天泽履','地天泰','天地否','天火同人','火天大有','地山谦','雷地豫'];
+  const guaMeanings = ['刚健进取之象','厚德载物之象','初生草创之象','启蒙渐进之象','争讼博弈之象','众志成城之象','亲比团结之象','积蓄力量之象','小心行事之象','通达顺遂之象','闭塞不通之象','志同道合之象','大有收获之象','谦虚谨慎之象','顺势而为之象'];
+
+  const gi = abs % guaNames.length;
+  return {
+    key: name, short: name.substring(0, 4), color: `hsl(${abs % 360}, 50%, 50%)`,
+    founded: `${1990 + abs % 30}-${1 + abs % 12}-${1 + abs % 28}`, capital: `${(abs % 900 + 100) / 10}亿`,
+    industry: industries[abs % industries.length], status: '存续', age: abs % 35 + 3,
+    addr: '未知',
+    a: {
+      score,
+      mingge: { stability: 20 + abs % 70, growth: 20 + (abs >> 4) % 70, innovation: 20 + (abs >> 8) % 70, reputation: 20 + (abs >> 12) % 70 },
+      risks: [{ text: '信息不足，需补充数据', level: 'warn' }],
+      strengths: [{ text: '待分析', level: 'warn' }],
+      competitors: ['待分析'],
+      allies: ['待分析'],
+      timeline: [{ date: '2026', text: '暂无公开事件数据', dir: 'neutral' }],
+      verdict: `${name}的数据命盘因公开信息有限，评分仅供参考。建议补充工商、司法、财务数据后重新评估。目前综合命数 ${score} 分，属于中等水平。`
+    },
+    b: {
+      bazi: { year: tiangan[abs%10]+dizhi[abs%12], month: tiangan[(abs>>4)%10]+dizhi[(abs>>4)%12], day: tiangan[(abs>>8)%10]+dizhi[(abs>>8)%12], hour: '未知' },
+      gua: { name: guaNames[gi], symbol: [abs&1,(abs>>1)&1,(abs>>2)&1,(abs>>3)&1,(abs>>4)&1,(abs>>5)&1], meaning: guaMeanings[gi] },
+      wuxing: { jin: 10+abs%25, mu: 10+(abs>>3)%25, shui: 10+(abs>>6)%25, huo: 10+(abs>>9)%25, tu: 10+(abs>>12)%25 },
+      fengshui: '需要提供具体办公地址才能分析风水格局。',
+      advice: `根据注册日期推算的八字，${name}的五行格局需要更多信息才能精确判断。`,
+      liuNian: `2026丙午年对${name}的影响取决于具体八字。一般而言，丙午年火气旺盛，利于品牌曝光和快速扩张，但需警惕过热风险。`,
+      nameAnalysis: `「${name}」各字笔画和五行属性需要专业排盘工具精确计算。`,
+      verdict: `${name}的命理分析因信息有限，仅为粗略推演。建议提供精确注册日期和时间以获得更准确的命盘。`
+    }
+  };
+}
+
+// Enter key support
+document.getElementById('companyInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+
+</body>
+</html>
